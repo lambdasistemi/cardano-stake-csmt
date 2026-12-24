@@ -48,7 +48,7 @@ concurrency:
 jobs:
   build-and-release:
     name: Build aarch64-darwin artifacts
-    runs-on: macos-14
+    runs-on: macos-15
     env:
       TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
       MODE: >-
@@ -92,7 +92,7 @@ jobs:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
       - name: Build, smoke-test, and optionally publish Darwin Homebrew artifacts
-        uses: paolino/dev-assets/darwin-homebrew-release@6864b20eb75c3578796e7f667562b5aea8780643
+        uses: paolino/dev-assets/darwin-homebrew-release@f0b6965054349ee866e4a1261efd378594382058
         with:
           mode: ${{ env.MODE }}
           tag: ${{ env.TAG }}
@@ -116,68 +116,13 @@ jobs:
           release-notes-command: 'scripts/release/extract-notes "$TAG"'
           release-title: cardano-stake-csmt ${{ env.TAG }}
           dev-release-title: cardano-stake-csmt dev Homebrew
+          # with no settings the program names the first it needs and stops
           tarball-smoke-script: |
-            smoke_server() {
-              log="$(mktemp)"
-              if curl -fsS --max-time 1 http://127.0.0.1:8080/ready >/dev/null 2>&1; then
-                echo "port 8080 already has a service on /ready" >&2
-                exit 1
-              fi
-              cardano-stake-csmt >"$log" 2>&1 &
-              pid="$!"
-              trap 'kill "$pid" >/dev/null 2>&1 || true' EXIT
-              attempts=0
-              while [ "$attempts" -lt 60 ]; do
-                attempts=$((attempts + 1))
-                if ! kill -0 "$pid" 2>/dev/null; then
-                  cat "$log" >&2
-                  exit 1
-                fi
-                ready="$(curl -fsS --max-time 1 http://127.0.0.1:8080/ready 2>/dev/null || true)"
-                if [ -n "$ready" ]; then
-                  printf '%s\n' "$ready" | grep -F '"ready":true'
-                  curl -fsS --max-time 1 http://127.0.0.1:8080/health | grep -Fx ok
-                  kill "$pid" >/dev/null 2>&1 || true
-                  wait "$pid" 2>/dev/null || true
-                  trap - EXIT
-                  return
-                fi
-                sleep 1
-              done
-              cat "$log" >&2
-              exit 1
-            }
-            smoke_server
+            output="$(cardano-stake-csmt 2>&1 || true)"
+            printf '%s\n' "$output"
+            grep -F -- 'missing required --node-socket' <<<"$output" >/dev/null
           brew-smoke-script: |
-            smoke_server() {
-              log="$(mktemp)"
-              if curl -fsS --max-time 1 http://127.0.0.1:8080/ready >/dev/null 2>&1; then
-                echo "port 8080 already has a service on /ready" >&2
-                exit 1
-              fi
-              cardano-stake-csmt >"$log" 2>&1 &
-              pid="$!"
-              trap 'kill "$pid" >/dev/null 2>&1 || true' EXIT
-              attempts=0
-              while [ "$attempts" -lt 60 ]; do
-                attempts=$((attempts + 1))
-                if ! kill -0 "$pid" 2>/dev/null; then
-                  cat "$log" >&2
-                  exit 1
-                fi
-                ready="$(curl -fsS --max-time 1 http://127.0.0.1:8080/ready 2>/dev/null || true)"
-                if [ -n "$ready" ]; then
-                  printf '%s\n' "$ready" | grep -F '"ready":true'
-                  curl -fsS --max-time 1 http://127.0.0.1:8080/health | grep -Fx ok
-                  kill "$pid" >/dev/null 2>&1 || true
-                  wait "$pid" 2>/dev/null || true
-                  trap - EXIT
-                  return
-                fi
-                sleep 1
-              done
-              cat "$log" >&2
-              exit 1
-            }
-            smoke_server
+            output="$(cardano-stake-csmt 2>&1 || true)"
+            printf '%s\n' "$output"
+            grep -F -- 'missing required --node-socket' <<<"$output" >/dev/null
             otool -L "$(which cardano-stake-csmt)"

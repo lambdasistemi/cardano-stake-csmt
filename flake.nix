@@ -10,6 +10,7 @@
     haskellNix.url = "github:input-output-hk/haskell.nix";
     nixpkgs.follows = "haskellNix/nixpkgs-unstable";
     flake-utils.url = "github:numtide/flake-utils";
+    # the commit is in flake.lock; Dependabot moves it, with the workflows' pins
     dev-assets = {
       url = "github:paolino/dev-assets";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -81,26 +82,32 @@
               makeWrapper ${project.packages.cardano-stake-csmt}/bin/cardano-stake-csmt \
                 "$out/bin/cardano-stake-csmt"
             '';
+        linuxRelease =
+          artifactVersion:
+          import ./nix/linux-release.nix {
+            inherit
+              pkgs
+              system
+              packageVersion
+              artifactVersion
+              ;
+            inherit (dev-assets.lib) mkLinuxArtifacts;
+            inherit (dev-assets.inputs) bundlers;
+            package = cardano-stake-csmt;
+          };
         linuxReleasePackages = pkgs.lib.optionalAttrs pkgs.stdenv.isLinux {
-          linux-release-artifacts = import ./nix/linux-release.nix {
-            inherit
-              pkgs
-              system
-              packageVersion
-              ;
-            package = project.packages.cardano-stake-csmt;
-          };
-          linux-dev-release-artifacts = import ./nix/linux-release.nix {
-            inherit
-              pkgs
-              system
-              packageVersion
-              ;
-            artifactVersion = devArtifactVersion;
-            package = project.packages.cardano-stake-csmt;
-          };
+          linux-release-artifacts = linuxRelease packageVersion;
+          linux-dev-release-artifacts = linuxRelease devArtifactVersion;
           linux-artifact-smoke = import ./nix/linux-artifact-smoke.nix {
-            inherit pkgs system;
+            inherit pkgs;
+            sharedSmoke = dev-assets.lib.mkLinuxArtifactSmoke {
+              inherit pkgs system;
+              artifacts = [
+                "appimage"
+                "deb"
+                "rpm"
+              ];
+            };
           };
         };
         darwinReleasePackages = pkgs.lib.optionalAttrs pkgs.stdenv.isDarwin {

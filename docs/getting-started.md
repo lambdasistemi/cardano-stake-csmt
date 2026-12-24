@@ -64,12 +64,14 @@ nix build .#linux-dev-release-artifacts
 
 The artifact directory contains an AppImage, DEB, RPM, generic
 `cardano-stake-csmt.AppImage`, and `SHA256SUMS`. Smoke-test the
-artifacts without publishing them:
+artifacts without publishing them (this checks the files and that the
+program starts, not a running service):
 
 ```sh
 artifact_dir="$(readlink -f result)"
 artifact_version="$(scripts/release/get-cabal-version)-$(git rev-parse --short=7 HEAD)"
-nix run .#linux-artifact-smoke -- --artifacts-dir "$artifact_dir" --artifact-version "$artifact_version"
+nix run .#linux-artifact-smoke -- --artifacts-dir "$artifact_dir" --artifact-version "$artifact_version" \
+  --executable-name cardano-stake-csmt --usage-grep "missing required --node-socket"
 ```
 
 On macOS, the Darwin workflow builds `.#darwin-dev-homebrew-artifacts`

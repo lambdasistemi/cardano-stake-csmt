@@ -31,9 +31,21 @@ just ci          # build + test + format-check + hlint
 ## Install Artifacts
 
 Release tags publish Linux AppImage, DEB, RPM, and `SHA256SUMS`
-artifacts built from the flake. Pull requests build the same artifact
-shape with a development version suffix and smoke-test each package by
-starting the service locally and probing `/ready` plus `/health`.
+artifacts built from the flake, after the DEB and RPM were installed on
+Debian, Ubuntu and Fedora and the AppImage was run. Pull requests build and
+try the same files with a development version suffix, and publish nothing.
+
+Install the DEB or the RPM of release 0.1.0.0 from the
+[releases page](https://github.com/lambdasistemi/cardano-stake-csmt/releases):
+
+```sh
+sudo dpkg -i cardano-stake-csmt-0.1.0.0-x86_64-linux.deb
+sudo rpm -U --nosignature cardano-stake-csmt-0.1.0.0-x86_64-linux.rpm
+```
+
+Only root can change what these packages install. An earlier package is
+replaced by installing the new one over it; on a machine that also has Nix,
+the new package first prints what to do.
 
 The Darwin release workflow builds a Homebrew tarball and formula for
 `lambdasistemi/homebrew-tap`. Pull requests use the shared local tap
