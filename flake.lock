@@ -308,11 +308,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1781117575,
-        "narHash": "sha256-cgXoc9shsVKGk3OCK7roSK2JvBA785EhvbyOfVh9iRE=",
+        "lastModified": 1798115414,
+        "narHash": "sha256-OazfOFVETK2ZPSYRm1JcvgYQnTwshI9hDtQuLrckbM0=",
         "owner": "paolino",
         "repo": "dev-assets",
-        "rev": "60fcec8ed6ec760e60cf92a41e6713d77ce49900",
+        "rev": "f0b6965054349ee866e4a1261efd378594382058",
         "type": "github"
       },
       "original": {

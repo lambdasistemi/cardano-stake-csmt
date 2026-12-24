@@ -64,7 +64,8 @@ nix build .#linux-dev-release-artifacts
 
 The artifact directory contains an AppImage, DEB, RPM, generic
 `cardano-stake-csmt.AppImage`, and `SHA256SUMS`. Smoke-test the
-artifacts without publishing them:
+artifacts without publishing them (this checks the files and that the
+program starts, not a running service):
 
 ```sh
 artifact_dir="$(readlink -f result)"
